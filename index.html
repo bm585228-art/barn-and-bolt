@@ -2,200 +2,462 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Barn &amp; Bolt — بارن آند بولت</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>ورشة بارن آند بولت - النسخة الكاملة</title>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: #141414;
-      color: #fff;
-      font-family: system-ui, -apple-system, sans-serif;
+    :root {
+      --bg: #151311;
+      --panel: #231f1b;
+      --card: #2c2722;
+      --text: #f3efe6;
+      --muted: #b5aba0;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --danger: #dc2626;
+      --safe: #16a34a;
+      --border: #3d352e;
     }
-    .wrap {
-      width: min(94vw, 440px);
-      background: #1f1f1f;
-      border: 1px solid #333;
-      border-radius: 14px;
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
       padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .app {
+      width: 100%;
+      max-width: 760px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .player-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .player-box input {
+      background: #141210;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 14px;
+      width: 160px;
+    }
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
       text-align: center;
     }
-    h1 { margin: 0 0 6px; font-size: 20px; }
-    .hud {
-      display: flex;
-      justify-content: space-between;
-      font-size: 14px;
-      color: #ccc;
-      margin-bottom: 10px;
-    }
-    canvas {
-      width: 100%;
-      height: 360px;
-      background: #2b241d;
+    .stat span { display: block; font-size: 12px; color: var(--muted); }
+    .stat strong { font-size: 20px; }
+    #money-val { color: #4ade80; }
+    #rep-val { color: var(--accent); }
+    #risk-val { color: #f87171; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      border: 1px solid #444;
-      display: block;
-      touch-action: none;
+      padding: 14px;
+      margin-bottom: 14px;
     }
-    .controls {
+    .panel.shady {
+      border-color: rgba(220, 38, 38, 0.55);
+      background: #33191c;
+    }
+    .story {
+      border-right: 4px solid var(--accent);
+      padding-right: 12px;
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+    .car-stage {
+      background: #141210;
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .car-emoji { font-size: 60px; line-height: 1.1; }
+    .bar-wrap {
+      background: #0d0c0b;
+      height: 14px;
+      border-radius: 7px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-hover), var(--accent));
+      transition: width 0.25s ease;
+    }
+    .grid-3 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
     }
     button {
-      padding: 12px;
-      border: 0;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 700;
+      background: #3b342d;
+      color: var(--text);
+      border: 1px solid #52483e;
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-weight: 600;
       cursor: pointer;
-      background: #2e7d32;
-      color: #fff;
     }
-    button.secondary { background: #3a3a3a; }
-    .msg { margin-top: 10px; min-height: 22px; font-size: 14px; color: #ffd54f; }
+    button:hover:not(:disabled) { background: #4a4138; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    button.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .log {
+      background: #110f0d;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      height: 160px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #141210;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+    .badge.warn { color: #fca5a5; border: 1px solid rgba(248,113,113,0.4); }
+    .badge.ok { color: #86efac; border: 1px solid rgba(74,222,128,0.4); }
+    @media (max-width: 600px) {
+      .hud { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>بارن آند بولت</h1>
-    <div class="hud">
-      <span>النقاط: <strong id="score">0</strong></span>
-      <span>الأفضل: <strong id="best">0</strong></span>
+<div class="app">
+  <div class="top-bar">
+    <h2 style="margin:0;color:var(--accent)">ورشة بارن آند بولت</h2>
+    <div class="player-box">
+      <label for="player-name">الاسم:</label>
+      <input id="player-name" type="text" maxlength="24" />
+      <button id="save-name-btn">حفظ الاسم</button>
     </div>
-    <canvas id="game" width="400" height="360"></canvas>
-    <div class="controls">
-      <button id="leftBtn">يسار</button>
-      <button id="rightBtn">يمين</button>
-    </div>
-    <div class="controls">
-      <button id="startBtn" style="grid-column: span 2;">ابدأ اللعب</button>
-    </div>
-    <div class="msg" id="msg">اجمع المسامير (⚡) وتجنب الصخور</div>
   </div>
 
-  <script>
-    const canvas = document.getElementById("game");
-    const ctx = canvas.getContext("2d");
-    const scoreEl = document.getElementById("score");
-    const bestEl = document.getElementById("best");
-    const msgEl = document.getElementById("msg");
-    const startBtn = document.getElementById("startBtn");
+  <div class="hud">
+    <div class="stat"><span>الرصيد</span><strong id="money-val">0$</strong></div>
+    <div class="stat"><span>السمعة</span><strong id="rep-val">0</strong></div>
+    <div class="stat"><span>خطر الشرطة</span><strong id="risk-val">0%</strong></div>
+    <div class="stat"><span>العملاء</span><strong id="clients-val">0</strong></div>
+  </div>
 
-    let best = Number(localStorage.getItem("barn_bolt_best") || 0);
-    bestEl.textContent = best;
+  <div id="job-panel" class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div>
+        <strong id="client-title">لا يوجد عميل حاليًا</strong>
+        <span id="job-badge" class="badge">بانتظار الاستقبال</span>
+      </div>
+      <span id="reward-tag" style="color:#4ade80;font-weight:700;"></span>
+    </div>
 
-    let running = false, score = 0, items = [], frame = 0;
-    let moveDir = 0;
-    const player = { x: 175, y: 312, w: 50, h: 28, speed: 6 };
+    <div class="story" id="story-box">
+      ابدأ يومك بدون رأس مال. اطلب عميلًا جديدًا لتعرف هل سيقبلك بناءً على سمعتك أم يرفضك.
+    </div>
 
-    function resetGame() {
-      score = 0; frame = 0; items = [];
-      player.x = (canvas.width - player.w) / 2;
-      scoreEl.textContent = 0;
-      msgEl.textContent = "شغال!";
-      running = true;
-      loop();
+    <div class="car-stage">
+      <div class="car-emoji" id="car-emoji">🛠️</div>
+      <div id="car-label" style="color:var(--muted);margin-top:6px;">الورشة جاهزة</div>
+      <div class="bar-wrap"><div class="bar-fill" id="prog-fill"></div></div>
+      <div id="prog-text" style="font-size:13px;">0%</div>
+    </div>
+
+    <div class="grid-3">
+      <button class="tool-btn" data-tool="hammer">🔨 الشاكوش</button>
+      <button class="tool-btn" data-tool="wrench">🔧 مفتاح الربط</button>
+      <button class="tool-btn" data-tool="weld">⚡ اللحام</button>
+    </div>
+
+    <div class="grid-2">
+      <button class="primary" id="next-client-btn">استقبال عميل / طلب شغل</button>
+      <button id="reject-btn" disabled>رفض العميل</button>
+    </div>
+  </div>
+
+  <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    <div style="font-size:13px;color:var(--muted);">
+      السمعة العالية تجذب إكراميات وعملاء نظاف؛ الخطر 100% يعني مداهمة الشرطة.
+    </div>
+    <button class="danger" id="reset-btn">إعادة ضبط اللعبة</button>
+  </div>
+
+  <div class="log" id="log-box"></div>
+</div>
+
+<script>
+  const RANDOM_NAMES = ["طارق منصور", "كريم حازم", "آدم الشريف", "سيف الدين", "رامي جلال", "ياسين فؤاد"];
+  const STORAGE_KEY = "barn_bolt_save_v1";
+
+  const CLIENTS = [
+    { name: "المهندس كمال", role: "مهندس", car: "🚙", carName: "دفع رباعي", shady: false, minRep: -10, reward: 90, tip: 25, repDelta: 6, riskDelta: -8, req: ["wrench", "hammer", "wrench"], text: "المهندس كمال: 'العربية محتاجة تربيط عفشة وتعديل رفرف قبل المعاينة.'" },
+    { name: "المحامي مراد", role: "محامي", car: "🚗", carName: "سيدان فارهة", shady: false, minRep: 0, reward: 120, tip: 40, repDelta: 8, riskDelta: -10, req: ["hammer", "hammer", "wrench"], text: "المحامي مراد: 'الصاج اتخبط في الطريق للمحكمة، خلصها بسرعة ولك إكرامية.'" },
+    { name: "د. هالة سمير", role: "طبيبة", car: "🚘", carName: "هاتشباك", shady: false, minRep: 5, reward: 110, tip: 35, repDelta: 7, riskDelta: -8, req: ["wrench", "weld", "wrench"], text: "د. هالة: 'العادم مفكوك ومحتاج لحام نظيف وشغل مضبوط.'" },
+    { name: "التاجر صابر", role: "تاجر نقل", car: "🚚", carName: "شاحنة بضائع", shady: true, minRep: -100, maxRep: 25, reward: 220, tip: 0, repDelta: -8, riskDelta: 20, req: ["weld", "wrench", "hammer"], text: "التاجر صابر: 'الحمولة تقيلة والرقم مش واضح، ظبط الشاسيه من غير أسئلة.'" },
+    { name: "زبون مقنع", role: "مطلوب للعدالة", car: "🏎️", carName: "سيارة مسروقة", shady: true, minRep: -100, maxRep: 15, reward: 300, tip: 0, repDelta: -14, riskDelta: 30, req: ["weld", "weld", "hammer"], text: "زبون مقنع: 'غير اللون ولحّم الصدام فوراً، الكاش جاهز والشرطة ورايا.'" }
+  ];
+
+  function pickFixedRandomName() {
+    return RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
+  }
+
+  let state = loadState();
+  let pendingClient = null;
+  let activeJob = null;
+
+  function defaultState() {
+    return {
+      playerName: pickFixedRandomName(),
+      money: 0,
+      reputation: 0,
+      risk: 0,
+      clientsServed: 0,
+      busted: false
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return { ...defaultState(), ...JSON.parse(raw) };
+    } catch (_) {}
+    return defaultState();
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  const el = {
+    nameInput: document.getElementById("player-name"),
+    money: document.getElementById("money-val"),
+    rep: document.getElementById("rep-val"),
+    risk: document.getElementById("risk-val"),
+    clients: document.getElementById("clients-val"),
+    title: document.getElementById("client-title"),
+    badge: document.getElementById("job-badge"),
+    reward: document.getElementById("reward-tag"),
+    story: document.getElementById("story-box"),
+    carEmoji: document.getElementById("car-emoji"),
+    carLabel: document.getElementById("car-label"),
+    progFill: document.getElementById("prog-fill"),
+    progText: document.getElementById("prog-text"),
+    nextBtn: document.getElementById("next-client-btn"),
+    rejectBtn: document.getElementById("reject-btn"),
+    log: document.getElementById("log-box"),
+    tools: [...document.querySelectorAll(".tool-btn")]
+  };
+
+  function writeLog(msg) {
+    const line = document.createElement("div");
+    line.textContent = "• " + msg;
+    el.log.appendChild(line);
+    el.log.scrollTop = el.log.scrollHeight;
+  }
+
+  function renderHUD() {
+    el.nameInput.value = state.playerName;
+    el.money.textContent = state.money + "$";
+    el.rep.textContent = state.reputation;
+    el.risk.textContent = state.risk + "%";
+    el.clients.textContent = state.clientsServed;
+  }
+
+  function renderJobState() {
+    const locked = state.busted;
+    el.nextBtn.disabled = locked || Boolean(activeJob);
+    el.rejectBtn.disabled = locked || !pendingClient;
+    el.tools.forEach(btn => { btn.disabled = locked || !activeJob; });
+
+    if (locked) {
+      el.badge.textContent = "تم القبض عليك";
+      el.badge.className = "badge warn";
+      return;
     }
 
-    function spawnItem() {
-      const isBolt = Math.random() < 0.65;
-      items.push({
-        x: 20 + Math.random() * (canvas.width - 40),
-        y: -20,
-        r: 12,
-        speed: 2.5 + Math.min(4.5, score * 0.08),
-        type: isBolt ? "bolt" : "rock"
-      });
+    if (activeJob) {
+      const pct = Math.round((activeJob.step / activeJob.req.length) * 100);
+      el.progFill.style.width = pct + "%";
+      el.progText.textContent = pct + "%";
+      el.badge.textContent = activeJob.shady ? "مهمة مشبوهة" : "طلب نظامي";
+      el.badge.className = "badge " + (activeJob.shady ? "warn" : "ok");
+    } else {
+      el.progFill.style.width = "0%";
+      el.progText.textContent = "0%";
+    }
+  }
+
+  function requestClient() {
+    if (state.busted || activeJob) return;
+
+    const pool = CLIENTS.filter(c => state.reputation >= c.minRep && (c.maxRep === undefined || state.reputation <= c.maxRep));
+    const candidate = pool[Math.floor(Math.random() * pool.length)] || CLIENTS[0];
+
+    // احتمال رفض العميل للشخصية إذا كانت السمعة أقل من المطلوب
+    const trustRoll = Math.random();
+    if (!candidate.shady && state.reputation < candidate.minRep + 2 && trustRoll < 0.35) {
+      pendingClient = null;
+      el.title.textContent = candidate.name + " (رفضك)";
+      el.story.textContent = candidate.name + ": 'سمعتك لسه مش مطمنة، ارجع لما ترفع مستواك.'";
+      el.reward.textContent = "";
+      writeLog(candidate.name + " رفض تشغيلك بسبب السمعة.");
+      renderJobState();
+      return;
     }
 
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pendingClient = { ...candidate, step: 0 };
+    el.title.textContent = `${candidate.name} — ${candidate.role}`;
+    el.story.textContent = candidate.text;
+    el.carEmoji.textContent = candidate.car;
+    el.carLabel.textContent = candidate.carName;
+    el.reward.textContent = `الأجر: ${candidate.reward}$` + (candidate.tip ? ` + إكرامية محتملة ${candidate.tip}$` : "");
+    el.badge.textContent = candidate.shady ? "مشبوه" : "عادي";
+    el.badge.className = "badge " + (candidate.shady ? "warn" : "ok");
 
-      // عربة الحظيرة (اللاعب)
-      ctx.fillStyle = "#c62828";
-      ctx.fillRect(player.x, player.y, player.w, player.h);
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(player.x + 8, player.y + 5, player.w - 16, 6);
+    // قبول فوري للمهمة عند الضغط على قبول أو رفض
+    activeJob = pendingClient;
+    pendingClient = null;
+    el.nextBtn.textContent = "جاري العمل في الورشة...";
+    writeLog(`دخل ${activeJob.name} بسيارته (${activeJob.carName}).`);
+    renderJobState();
+  }
 
-      // العناصر
-      for (const it of items) {
-        ctx.beginPath();
-        ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2);
-        ctx.fillStyle = it.type === "bolt" ? "#ffca28" : "#78909c";
-        ctx.fill();
-        ctx.fillStyle = "#141414";
-        ctx.font = "bold 13px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(it.type === "bolt" ? "⚡" : "✕", it.x, it.y + 1);
-      }
+  function rejectClient() {
+    if (!activeJob && !pendingClient) return;
+    const name = (activeJob || pendingClient).name;
+    activeJob = null;
+    pendingClient = null;
+    el.nextBtn.textContent = "استقبال عميل / طلب شغل";
+    el.title.textContent = "تم رفض الطلب";
+    el.story.textContent = "قفلت الباب في وش العميل. استقبل عميلًا آخر.";
+    el.reward.textContent = "";
+    writeLog(`رفضت طلب ${name}.`);
+    renderJobState();
+  }
+
+  function useTool(tool) {
+    if (!activeJob || state.busted) return;
+    const expected = activeJob.req[activeJob.step];
+    if (tool !== expected) {
+      writeLog("الأداة دي مش مناسبة للخطوة الحالية.");
+      return;
+    }
+    activeJob.step++;
+    renderJobState();
+
+    if (activeJob.step < activeJob.req.length) {
+      writeLog("خطوة صحيحة، كمل الإصلاح.");
+      return;
     }
 
-    function loop() {
-      if (!running) return;
-      frame++;
-      player.x += moveDir * player.speed;
-      player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+    const bonusTip = (!activeJob.shady && state.reputation >= 10) ? activeJob.tip : 0;
+    state.money += activeJob.reward + bonusTip;
+    state.reputation += activeJob.repDelta;
+    state.risk = Math.max(0, Math.min(100, state.risk + activeJob.riskDelta));
+    state.clientsServed++;
 
-      if (frame % 28 === 0) spawnItem();
+    writeLog(
+      `تم تسليم ${activeJob.carName} لـ ${activeJob.name} (+${activeJob.reward}$` +
+      (bonusTip ? `، إكرامية +${bonusTip}$` : "") +
+      `، سمعة ${activeJob.repDelta >= 0 ? "+" : ""}${activeJob.repDelta}، خطر ${activeJob.riskDelta >= 0 ? "+" : ""}${activeJob.riskDelta}%).`
+    );
 
-      for (let i = items.length - 1; i >= 0; i--) {
-        const it = items[i];
-        it.y += it.speed;
+    activeJob = null;
+    el.nextBtn.textContent = "استقبال عميل / طلب شغل";
 
-        const hit =
-          it.x + it.r > player.x &&
-          it.x - it.r < player.x + player.w &&
-          it.y + it.r > player.y &&
-          it.y - it.r < player.y + player.h;
-
-        if (hit) {
-          if (it.type === "bolt") {
-            score++;
-            scoreEl.textContent = score;
-            if (score > best) {
-              best = score;
-              bestEl.textContent = best;
-              localStorage.setItem("barn_bolt_best", best);
-            }
-            items.splice(i, 1);
-          } else {
-            running = false;
-            msgEl.textContent = "خسرت! اضغط ابدأ اللعب للمحاولة تاني";
-            draw();
-            return;
-          }
-        } else if (it.y > canvas.height + 30) {
-          items.splice(i, 1);
-        }
-      }
-
-      draw();
-      requestAnimationFrame(loop);
+    if (state.risk >= 100) {
+      state.busted = true;
+      el.story.textContent = "🚨 داهمت الشرطة الورشة بسبب ارتفاع الخطر إلى 100% وتم القبض عليك.";
+      writeLog("انتهت الجولة: تم القبض عليك.");
+    } else {
+      el.story.textContent = "العميل استلم عربيته ومشي. استقبل العميل اللي بعده.";
     }
 
-    function bindHold(btn, dir) {
-      btn.addEventListener("pointerdown", () => moveDir = dir);
-      btn.addEventListener("pointerup", () => moveDir = 0);
-      btn.addEventListener("pointerleave", () => moveDir = 0);
-      btn.addEventListener("pointercancel", () => moveDir = 0);
-    }
+    saveState();
+    renderHUD();
+    renderJobState();
+  }
 
-    bindHold(document.getElementById("leftBtn"), -1);
-    bindHold(document.getElementById("rightBtn"), 1);
-    window.addEventListener("keydown", e => {
-      if (e.key === "ArrowLeft" || e.key === "a") moveDir = -1;
-      if (e.key === "ArrowRight" || e.key === "d") moveDir = 1;
-    });
-    window.addEventListener("keyup", () => moveDir = 0);
-    startBtn.addEventListener("click", resetGame);
+  document.getElementById("save-name-btn").addEventListener("click", () => {
+    const val = el.nameInput.value.trim();
+    if (!val) return;
+    state.playerName = val;
+    saveState();
+    renderHUD();
+    writeLog(`تم تغيير اسم اللاعب إلى: ${state.playerName}`);
+  });
 
-    draw();
-  </script>
+  el.nextBtn.addEventListener("click", requestClient);
+  el.rejectBtn.addEventListener("click", rejectClient);
+  el.tools.forEach(btn => btn.addEventListener("click", () => useTool(btn.dataset.tool)));
+
+  document.getElementById("reset-btn").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEY);
+    state = defaultState();
+    activeJob = null;
+    pendingClient = null;
+    el.nextBtn.textContent = "استقبال عميل / طلب شغل";
+    el.title.textContent = "لا يوجد عميل حاليًا";
+    el.story.textContent = "بدأت من جديد بـ 0$ واسم عشوائي ثابت.";
+    el.reward.textContent = "";
+    el.log.innerHTML = "";
+    saveState();
+    renderHUD();
+    renderJobState();
+    writeLog(`اللاعب الجديد: ${state.playerName}`);
+  });
+
+  saveState();
+  renderHUD();
+  renderJobState();
+  writeLog(`أهلاً ${state.playerName} — بدأت بـ 0$ وسمعة 0.`);
+</script>
 </body>
 </html>
